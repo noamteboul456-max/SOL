@@ -709,7 +709,7 @@ private fun HomeTitle(
     }
 }
 
-/** The wordmark's height against the heading's font size. */
+/** The white wordmark's height against the heading's font size. */
 private const val LOGO_TO_FONT = 1.4f
 
 /** The supplied SØL logo is a square image. */
