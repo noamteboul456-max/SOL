@@ -62,6 +62,10 @@ import com.music.bitchord.ui.player.PlayerSettings
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -139,15 +143,15 @@ import kotlin.math.sin
  */
 
 /** Width over height: tall, portrait hero artwork. */
-private const val TOP_PICK_RATIO = 0.72f
+private const val TOP_PICK_RATIO = 0.86f
 
 /** Portrait card width, leaving a restrained preview of the next item. */
-private const val TOP_PICK_FRACTION = 0.82f
+private const val TOP_PICK_FRACTION = 1.0f
 
 /** Held back on a tablet, so a card doesn't blow up into a poster. */
-private val TOP_PICK_MAX_WIDTH = 390.dp
+private val TOP_PICK_MAX_WIDTH = 720.dp
 
-private val TopPickShape = RoundedCornerShape(22.dp)
+private val TopPickShape = RoundedCornerShape(0.dp)
 
 private fun topPickWidth(available: Dp): Dp = minOf(available * TOP_PICK_FRACTION, TOP_PICK_MAX_WIDTH)
 
@@ -170,27 +174,42 @@ internal fun TopPicksShelf(
         snapshotFlow { rowState.isScrollInProgress to clipOwner(rowState.layoutInfo, hasClip) }
             .collect { (scrolling, next) -> if (!scrolling) owner = next }
     }
-    // The featured artwork advances as one block. A manual swipe resets the
-    // dwell period; while a gesture is active the timer never fights the user.
-    LaunchedEffect(rowState, picks.size) {
+    var dissolve by remember { mutableStateOf(false) }
+    val blurRadius by animateFloatAsState(
+        targetValue = if (dissolve) 1f else 0f,
+        animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
+        label = "hero blur dissolve",
+    )
+    // Featured items breathe longer; quick editorial picks move on sooner.
+    LaunchedEffect(rowState, picks) {
         if (picks.size < 2) return@LaunchedEffect
         while (true) {
-            delay(6_500)
+            val current = picks.getOrNull(rowState.firstVisibleItemIndex)
+            val dwell = if (current?.kind == TopPickKind.FEATURED_ARTIST ||
+                current?.kind == TopPickKind.LATEST_RELEASE) 5_500L else 2_700L
+            delay(dwell)
             if (!rowState.isScrollInProgress) {
+                dissolve = true
+                delay(300)
                 val next = (rowState.firstVisibleItemIndex + 1) % picks.size
                 rowState.animateScrollToItem(next)
+                delay(80)
+                dissolve = false
             }
         }
     }
     Column(Modifier.padding(bottom = 26.dp)) {
-        SectionHeader(stringResource(Res.string.top_picks_for_you), large = true)
-        BoxWithConstraints {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
             val cardWidth = topPickWidth(maxWidth)
             PausedWhileScrolling(rowState) {
                 ShelfRow(
-                    contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    contentPadding = PaddingValues(0.dp),
+                    horizontalArrangement = Arrangement.spacedBy(0.dp),
                     state = rowState,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(460.dp)
+                        .blur((blurRadius * 22f).dp),
                 ) {
                     itemsIndexed(picks, key = { index, pick -> "$index:${pick.kind}:${pick.title}" }) { index, pick ->
                         CompositionLocalProvider(
@@ -204,7 +223,7 @@ internal fun TopPicksShelf(
                                 listenerName = listenerName,
                                 onClick = onClick,
                                 onLongPress = onLongPress,
-                                modifier = Modifier.width(cardWidth),
+                                modifier = Modifier.width(cardWidth).height(460.dp),
                             )
                         }
                     }
@@ -301,7 +320,7 @@ private fun TopPickCard(
     val longPress = onLongPress?.let { { it(pick) } }
     Box(
         modifier = modifier
-            .aspectRatio(TOP_PICK_RATIO)
+            .fillMaxHeight()
             .clip(TopPickShape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .longPressMenuClickable(onClick = { onClick(pick, text.title) }, onLongClick = longPress)
@@ -380,8 +399,9 @@ private fun TopPickCard(
                 .background(
                     Brush.verticalGradient(
                         0.48f to Color.Transparent,
-                        0.76f to Color.Black.copy(alpha = 0.34f),
-                        1f to Color.Black.copy(alpha = 0.78f),
+                        0.72f to Color.Black.copy(alpha = 0.30f),
+                        0.88f to Color.Black.copy(alpha = 0.72f),
+                        1f to Color.Black,
                     ),
                 ),
         )
