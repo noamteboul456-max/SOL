@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.animateScrollToItem
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -136,15 +137,15 @@ import kotlin.math.sin
  */
 
 /** Width over height: Apple's cards are a 3:4 portrait. */
-private const val TOP_PICK_RATIO = 0.75f
+private const val TOP_PICK_RATIO = 1.42f
 
 /** Share of the row a card takes, so the next one shows past it. */
-private const val TOP_PICK_FRACTION = 0.60f
+private const val TOP_PICK_FRACTION = 0.94f
 
 /** Held back on a tablet, so a card doesn't blow up into a poster. */
-private val TOP_PICK_MAX_WIDTH = 280.dp
+private val TOP_PICK_MAX_WIDTH = 680.dp
 
-private val TopPickShape = RoundedCornerShape(12.dp)
+private val TopPickShape = RoundedCornerShape(4.dp)
 
 private fun topPickWidth(available: Dp): Dp = minOf(available * TOP_PICK_FRACTION, TOP_PICK_MAX_WIDTH)
 
@@ -166,6 +167,18 @@ internal fun TopPicksShelf(
     LaunchedEffect(rowState, hasClip) {
         snapshotFlow { rowState.isScrollInProgress to clipOwner(rowState.layoutInfo, hasClip) }
             .collect { (scrolling, next) -> if (!scrolling) owner = next }
+    }
+    // The featured artwork advances as one block. A manual swipe resets the
+    // dwell period; while a gesture is active the timer never fights the user.
+    LaunchedEffect(rowState, picks.size) {
+        if (picks.size < 2) return@LaunchedEffect
+        while (true) {
+            delay(6_500)
+            if (!rowState.isScrollInProgress) {
+                val next = (rowState.firstVisibleItemIndex + 1) % picks.size
+                rowState.animateScrollToItem(next)
+            }
+        }
     }
     Column(Modifier.padding(bottom = 26.dp)) {
         SectionHeader(stringResource(Res.string.top_picks_for_you), large = true)
