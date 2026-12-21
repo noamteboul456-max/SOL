@@ -908,7 +908,7 @@ private fun BitChordApp(
     }
 
     SystemBarIcons(
-        dark = !darkTheme && !showNowPlaying && route != AppRoute.Replay && replayStory == null && !onboardingVisible,
+        dark = !darkTheme && !showNowPlaying && route != AppRoute.Replay && replayStory == null && !onboardingVisible && webSession == null,
     )
 
     val homeState by viewModel.home.collectAsStateWithLifecycle()
@@ -5826,7 +5826,10 @@ private fun BitChordApp(
             var captureFailed by remember(mode) { mutableStateOf(false) }
             var pageReady by remember(mode) { mutableStateOf(false) }
             var confirmingProfile by remember(mode) { mutableStateOf(false) }
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            // Keep SØL's own sign-in chrome monochrome even when the app is
+            // otherwise using its light theme. Google's WebView content below
+            // remains Google's own UI and cannot be recoloured by the host app.
+            Surface(Modifier.fillMaxSize(), color = Color.Black) {
                 Column(Modifier.fillMaxSize()) {
                     Row(
                         Modifier
@@ -5839,7 +5842,7 @@ private fun BitChordApp(
                             Icon(
                                 Icons.Rounded.Close,
                                 contentDescription = stringResource(R.string.close),
-                                tint = MaterialTheme.colorScheme.onBackground,
+                                tint = Color.White,
                             )
                         }
                         Column(Modifier.weight(1f)) {
@@ -5849,7 +5852,7 @@ private fun BitChordApp(
                                     WebSessionMode.SWITCH_CHANNEL -> stringResource(R.string.choose_profile)
                                 },
                                 style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onBackground,
+                                color = Color.White,
                             )
                             if (pageReady) {
                                 Text(
@@ -5859,7 +5862,7 @@ private fun BitChordApp(
                                          stringResource(R.string.switch_profile_hint)
                                     },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = Color(0xFF9A9A9A),
                                     maxLines = 2,
                                 )
                             }
@@ -5873,6 +5876,7 @@ private fun BitChordApp(
                                 Text(
                                     if (confirmingProfile) stringResource(R.string.checking)
                                     else stringResource(R.string.use_this_profile),
+                                    color = Color.White,
                                 )
                             }
                         }
