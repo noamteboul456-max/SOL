@@ -61,8 +61,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.ColorMatrixColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
@@ -691,17 +689,6 @@ private fun HomeTitle(
                 painter = painterResource(Res.drawable.ic_logo),
                 contentDescription = "SØL",
                 contentScale = ContentScale.Fit,
-                // Remove the white canvas while rendering the chrome mark as white.
-                colorFilter = ColorMatrixColorFilter(
-                    ColorMatrix(
-                        floatArrayOf(
-                            0f, 0f, 0f, 0f, 255f,
-                            0f, 0f, 0f, 0f, 255f,
-                            0f, 0f, 0f, 0f, 255f,
-                            -1f, -1f, -1f, 0f, 765f,
-                        )
-                    )
-                ),
                 modifier = Modifier
                     .height(logoHeight)
                     .aspectRatio(LOGO_ASPECT),
@@ -720,8 +707,8 @@ private fun HomeTitle(
     }
 }
 
-/** The white wordmark's height against the heading's font size. */
-private const val LOGO_TO_FONT = 1.4f
+/** The original chrome logo's height against the heading's font size. */
+private const val LOGO_TO_FONT = 1.8f
 
 /** The supplied SØL logo is a square image. */
 private const val LOGO_ASPECT = 1f
