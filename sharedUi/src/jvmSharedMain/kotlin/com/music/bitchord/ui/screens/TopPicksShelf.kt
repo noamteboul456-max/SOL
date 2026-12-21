@@ -237,17 +237,17 @@ internal fun TopPicksShelf(
 fun LazyListScope.topPicksSkeleton() {
     item(key = "skeleton:top-picks") {
         Column(Modifier.padding(bottom = 26.dp)) {
-            SectionHeaderSkeleton()
-            BoxWithConstraints {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val cardWidth = topPickWidth(maxWidth)
                 LazyRow(
-                    contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier.fillMaxWidth().height(460.dp),
+                    contentPadding = PaddingValues(0.dp),
+                    horizontalArrangement = Arrangement.spacedBy(0.dp),
                     userScrollEnabled = false,
                 ) {
                     items(2) {
                         ShimmerBox(
-                            modifier = Modifier.width(cardWidth).aspectRatio(TOP_PICK_RATIO),
+                            modifier = Modifier.width(cardWidth).height(460.dp),
                             shape = TopPickShape,
                         )
                     }
@@ -412,7 +412,7 @@ private fun TopPickCard(
                     .align(Alignment.TopEnd)
                     .padding(12.dp)
                     .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.34f))
+                    .background(if (branded) eyebrowColor.copy(alpha = 0.24f) else Color.Black.copy(alpha = 0.56f))
                     .clickable(onClick = menuAction)
                     .padding(horizontal = 11.dp, vertical = 7.dp),
                 contentAlignment = Alignment.Center,
