@@ -708,7 +708,7 @@ private fun HomeTitle(
 }
 
 /** The wordmark's height against the heading's font size. */
-private const val LOGO_TO_FONT = 0.9f
+private const val LOGO_TO_FONT = 1.15f
 
 /** Keep the SØL wordmark at the original wide 730:484 proportions. */
 private const val LOGO_ASPECT = 730f / 484f
