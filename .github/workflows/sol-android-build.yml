@@ -20,6 +20,11 @@ on:
 permissions:
   contents: write
 
+# Keep one current SØL build for this branch; a newer commit supersedes an older run.
+concurrency:
+  group: sol-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-android:
     name: Build signed universal SØL APK
@@ -84,7 +89,7 @@ jobs:
           retention-days: 14
 
       - name: Publish direct APK download as a GitHub prerelease
-        if: github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/sol/android-ui-reskin' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: sol-build-${{ github.run_number }}
