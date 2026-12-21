@@ -241,11 +241,9 @@ fun HomeScreen(
                     )
                 }
             }
-            if (onChipSelect != null && chips.isNotEmpty()) {
-                item(key = "home-chips") {
-                    HomeChipRow(chips, selectedChip, onChipSelect)
-                }
-            }
+            // The old category-chip strip (Podcast, Relax, Energize, etc.)
+            // is intentionally removed from the redesigned Home. Featured
+            // artwork now leads the page directly beneath the title.
             // Speed dial leads Home once the feed lands (see
             // [withSpeedDialLeading]), so its grid holds that place meanwhile.
             if (state is UiState.Loading && speedDialOn && !chipFeed) {
