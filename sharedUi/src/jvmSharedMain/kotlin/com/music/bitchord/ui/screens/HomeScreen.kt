@@ -710,8 +710,8 @@ private fun HomeTitle(
 /** The wordmark's height against the heading's font size. */
 private const val LOGO_TO_FONT = 0.9f
 
-/** ic_logo's viewport, 730 x 484. */
-private const val LOGO_ASPECT = 1f
+/** Keep the SØL wordmark at the original wide 730:484 proportions. */
+private const val LOGO_ASPECT = 730f / 484f
 
 /** Home's section headings, big and bold as on Apple Music's Home. */
 @Composable
