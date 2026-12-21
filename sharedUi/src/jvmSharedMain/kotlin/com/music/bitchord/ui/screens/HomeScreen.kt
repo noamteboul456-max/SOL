@@ -61,7 +61,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ColorMatrixColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
@@ -690,7 +691,17 @@ private fun HomeTitle(
                 painter = painterResource(Res.drawable.ic_logo),
                 contentDescription = "SØL",
                 contentScale = ContentScale.Fit,
-                colorFilter = ColorFilter.tint(Color.White),
+                // Remove the white canvas while rendering the chrome mark as white.
+                colorFilter = ColorMatrixColorFilter(
+                    ColorMatrix(
+                        floatArrayOf(
+                            0f, 0f, 0f, 0f, 255f,
+                            0f, 0f, 0f, 0f, 255f,
+                            0f, 0f, 0f, 0f, 255f,
+                            -1f, -1f, -1f, 0f, 765f,
+                        )
+                    )
+                ),
                 modifier = Modifier
                     .height(logoHeight)
                     .aspectRatio(LOGO_ASPECT),
