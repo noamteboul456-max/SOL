@@ -162,6 +162,7 @@ import com.music.bitchord.ui.LyricsProviderState
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 import com.music.bitchord.ui.icons.BitChordIcons
+import com.music.bitchord.sol.theme.SolTheme
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.canvas.CanvasArtwork
 import com.music.bitchord.data.canvas.CanvasSource
@@ -987,6 +988,7 @@ fun NowPlayingScreen(
     onLiveCanvasChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    SolTheme {
     val density = LocalDensity.current
     val haptics = rememberHaptics()
 
@@ -4761,6 +4763,7 @@ fun NowPlayingScreen(
                 }
             }
         }
+    }
     }
 }
 

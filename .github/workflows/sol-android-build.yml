@@ -1,0 +1,98 @@
+name: Build APK
+
+on:
+  push:
+    branches:
+      - 'sol/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'app/**'
+      - 'sharedUi/**'
+      - 'shared/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradlew'
+      - '.github/workflows/sol-android-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Keep one current SØL build for this branch; a newer commit supersedes an older run.
+concurrency:
+  group: sol-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    name: Build signed universal SØL APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Configure Android release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD"; exit 1; }
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > sol-release-key.jks
+          test -s sol-release-key.jks
+          {
+            printf 'storeFile=sol-release-key.jks\n'
+            printf 'storePassword=%s\n' "$ANDROID_KEYSTORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$ANDROID_KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$ANDROID_KEY_PASSWORD"
+          } > keystore.properties
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build production release APK
+        run: ./gradlew --no-daemon :app:assembleProdRelease
+
+      - name: Select the universal APK
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find app/build/outputs/apk/prod/release -maxdepth 1 -type f -name '*universal*.apk' -print)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "Expected exactly one universal APK; found ${#apks[@]}"
+            find app/build/outputs/apk/prod/release -maxdepth 1 -type f -name '*.apk' -print || true
+            exit 1
+          fi
+          mkdir -p release
+          cp "${apks[0]}" release/SOL-universal.apk
+
+      - name: Upload universal APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SOL-universal-APK
+          path: release/SOL-universal.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish direct APK download as a GitHub prerelease
+        if: github.ref == 'refs/heads/sol/android-ui-reskin' || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: sol-build-${{ github.run_number }}
+          name: SØL Android build ${{ github.run_number }}
+          prerelease: true
+          files: release/SOL-universal.apk
