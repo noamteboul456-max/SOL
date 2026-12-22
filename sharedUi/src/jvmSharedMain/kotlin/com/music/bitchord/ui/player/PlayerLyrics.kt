@@ -212,7 +212,7 @@ private fun voiceStyle(
  * it as far down as the panel does left the words ahead of the highlight hard
  * to read at a glance.
  */
-private const val UNSUNG_ALPHA = 0.45f
+private const val UNSUNG_ALPHA = 0.32f
 private const val UNSUNG_ALPHA_STRIP = 0.55f
 
 /**
@@ -232,14 +232,14 @@ private const val UNSUNG_ALPHA_STRIP = 0.55f
  * — so a line of quick syllables has no glow at all and a carried note lights
  * up letter by letter, which is where the light was always meant to come from.
  */
-private const val GLOW_ALPHA = 0.78f
+private const val GLOW_ALPHA = 0.94f
 
 /**
  * How far the bloom spreads off a letter. Tight, because it is a letter's worth
  * of light now rather than a word's: a wide radius on something this small is
  * a smudge behind the text instead of a glow coming off it.
  */
-private val GLOW_RADIUS = 8.dp
+private val GLOW_RADIUS = 10.dp
 
 /**
  * Room reserved inside each copy of a line for the halo to spread into.
@@ -381,7 +381,7 @@ private val GAP_ROW_SPACING = 16.dp
  * further out, which is most of the list.
  */
 private val LINE_FALLOFF_ALPHA = floatArrayOf(1f, 0.72f, 0.56f, 0.42f, 0.30f)
-private val LINE_FALLOFF_BLUR = arrayOf(0.dp, 1.8.dp, 3.2.dp, 4.8.dp, 6.4.dp)
+private val LINE_FALLOFF_BLUR = arrayOf(0.dp, 2.6.dp, 4.4.dp, 6.4.dp, 8.4.dp)
 
 /**
  * The same falloff for a phone, where the sung line is read from the top and
@@ -455,7 +455,7 @@ private const val SCROLL_LEAD_MAX_MS = 500L
  * start together.
  */
 private val LYRIC_EASING = CubicBezierEasing(0.41f, 0f, 0.12f, 0.99f)
-private const val LYRIC_SETTLE_MS = 460
+private const val LYRIC_SETTLE_MS = 390
 
 /**
  * How the rows fan out as the panel moves between lines.
