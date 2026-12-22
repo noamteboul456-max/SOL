@@ -328,7 +328,7 @@ private const val SUB_LYRIC_CLOSE_MS = 260
  * sung. Feathering it over roughly a character and a half is what turns the
  * cut back into a wavefront.
  */
-private val WIPE_FEATHER = 30.dp
+private val WIPE_FEATHER = 38.dp
 
 /**
  * How far the word being sung lifts off the line.
