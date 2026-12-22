@@ -373,9 +373,9 @@ private fun TopSongCarousel(
 }
 
 /**
- * Wide artwork card used only by the ten-track carousel. The wider crop gives
- * this strip the larger, landscape feel of the earlier Home cards without
- * changing the dimensions of the other shelves or hero content.
+ * Large portrait artwork card used only by the ten-track carousel. Its tall,
+ * hero-like proportions keep the carousel's 10-track loop while leaving all
+ * other shelves and hero content unchanged.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -386,7 +386,7 @@ private fun TopSongCard(
 ) {
     Column(
         modifier = Modifier
-            .width(232.dp)
+            .width(280.dp)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = { onLongPress?.invoke() },
@@ -398,8 +398,8 @@ private fun TopSongCard(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(164.dp)
-                .clip(RoundedCornerShape(14.dp)),
+                .height(340.dp)
+                .clip(RoundedCornerShape(18.dp)),
         )
         Spacer(Modifier.height(10.dp))
         Text(
