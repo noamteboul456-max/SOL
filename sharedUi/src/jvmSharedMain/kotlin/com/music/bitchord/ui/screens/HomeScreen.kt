@@ -242,7 +242,7 @@ fun HomeScreen(
                     )
                 }
             }
-            if (!chipFeed && chips.isNotEmpty() && onChipSelect != null) {
+            if (chips.isNotEmpty() && onChipSelect != null) {
                 item(key = "home-category-chips") {
                     HomeChipRow(chips, selectedChip, onChipSelect)
                 }
