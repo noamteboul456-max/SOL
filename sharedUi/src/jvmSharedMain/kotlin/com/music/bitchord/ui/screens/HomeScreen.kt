@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import com.music.bitchord.ui.components.longPressMenuClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -361,14 +362,60 @@ private fun TopSongCarousel(
         ) {
             items(Int.MAX_VALUE) { index ->
                 val item = songs[index % songs.size]
-                ShelfCard(
+                TopSongCard(
                     item = item,
                     onClick = { onItemClick(item, "Made for You") },
                     onLongPress = onItemLongPress?.let { callback -> { callback(item) } },
-                    modifier = Modifier.width(SHELF_CARD_WIDTH),
                 )
             }
         }
+    }
+}
+
+/**
+ * Wide artwork card used only by the ten-track carousel. The wider crop gives
+ * this strip the larger, landscape feel of the earlier Home cards without
+ * changing the dimensions of the other shelves or hero content.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun TopSongCard(
+    item: ShelfItem,
+    onClick: () -> Unit,
+    onLongPress: (() -> Unit)?,
+) {
+    Column(
+        modifier = Modifier
+            .width(232.dp)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = { onLongPress?.invoke() },
+            ),
+    ) {
+        AsyncImage(
+            model = item.thumbnailUrl,
+            contentDescription = item.title,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(164.dp)
+                .clip(RoundedCornerShape(14.dp)),
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = item.title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = item.subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
