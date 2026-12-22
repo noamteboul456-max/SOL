@@ -379,6 +379,8 @@ private fun TopSongCarousel(
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
+private const val TOP_SONG_ART_PX = 960
+
 private fun TopSongCard(
     item: ShelfItem,
     onClick: () -> Unit,
@@ -393,7 +395,11 @@ private fun TopSongCard(
             ),
     ) {
         AsyncImage(
-            model = item.thumbnailUrl,
+            // These portrait cards render far larger than a standard shelf
+            // tile. Ask YouTube/Google for a 960px rendition instead of
+            // stretching the small feed thumbnail; Coil falls back to
+            // hqdefault for older videos that don't have maxresdefault.
+            model = item.thumbnailUrl.artworkAt(TOP_SONG_ART_PX),
             contentDescription = item.title,
             contentScale = ContentScale.Crop,
             modifier = Modifier
