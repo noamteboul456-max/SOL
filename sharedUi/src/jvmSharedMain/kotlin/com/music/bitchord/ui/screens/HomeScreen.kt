@@ -372,6 +372,8 @@ private fun TopSongCarousel(
     }
 }
 
+private const val TOP_SONG_ART_PX = 960
+
 /**
  * Large portrait artwork card used only by the ten-track carousel. Its tall,
  * hero-like proportions keep the carousel's 10-track loop while leaving all
@@ -379,8 +381,6 @@ private fun TopSongCarousel(
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private const val TOP_SONG_ART_PX = 960
-
 private fun TopSongCard(
     item: ShelfItem,
     onClick: () -> Unit,
