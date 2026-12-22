@@ -144,11 +144,11 @@ import kotlin.math.sin
 
 /** Portrait cards, sized to read as one complete pick at a time. */
 private const val TOP_PICK_RATIO = 0.72f
-private const val TOP_PICK_FRACTION = 0.90f
-private val TOP_PICK_MAX_WIDTH = 430.dp
+private const val TOP_PICK_FRACTION = 1.0f
+private val TOP_PICK_MAX_WIDTH = 560.dp
 private val TopPickShape = RoundedCornerShape(22.dp)
 
-private fun topPickWidth(available: Dp): Dp = minOf(available * TOP_PICK_FRACTION, TOP_PICK_MAX_WIDTH)
+private fun topPickWidth(available: Dp): Dp = minOf(available * TOP_PICK_FRACTION - PAGE_GUTTER * 2, TOP_PICK_MAX_WIDTH)
 
 @Composable
 internal fun TopPicksShelf(
