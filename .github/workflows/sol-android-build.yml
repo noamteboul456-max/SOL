@@ -21,6 +21,7 @@ permissions:
   contents: write
 
 # Keep one current SØL build for this branch; a newer commit supersedes an older run.
+# Rebuild requested after the latest Home and lyric refinements.
 concurrency:
   group: sol-android-${{ github.ref }}
   cancel-in-progress: true
