@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -241,9 +242,11 @@ fun HomeScreen(
                     )
                 }
             }
-            // The old category-chip strip (Podcast, Relax, Energize, etc.)
-            // is intentionally removed from the redesigned Home. Featured
-            // artwork now leads the page directly beneath the title.
+            if (!chipFeed && chips.isNotEmpty() && onChipSelect != null) {
+                item(key = "home-category-chips") {
+                    HomeChipRow(chips, selectedChip, onChipSelect)
+                }
+            }
             // Speed dial leads Home once the feed lands (see
             // [withSpeedDialLeading]), so its grid holds that place meanwhile.
             if (state is UiState.Loading && speedDialOn && !chipFeed) {
@@ -287,13 +290,23 @@ fun HomeScreen(
                     // A chip's feed is YouTube's category page: the page's own
                     // rows step aside, and the listener's Home order is not
                     // imposed on shelves it was never arranged for.
+                    if (!chipFeed && state.data.isNotEmpty()) {
+                        item(key = "top-song-carousel") {
+                            TopSongCarousel(
+                                shelves = state.data,
+                                seed = moodSeed,
+                                onItemClick = onItemClick,
+                                onItemLongPress = onItemLongPress,
+                            )
+                        }
+                    }
                     homeRows(
                         shelves = state.data,
                         layout = if (chipFeed) HomeLayout.Default else homeLayout,
-                        topPicks = topPicks,
-                        topPicksLoading = topPicksLoading,
+                        topPicks = null,
+                        topPicksLoading = false,
                         listenerName = listenerName,
-                        onTopPickClick = onTopPickClick.takeUnless { chipFeed },
+                        onTopPickClick = null,
                         onTopPickLongPress = onTopPickLongPress,
                         onMoodClick = onMoodClick.takeUnless { chipFeed },
                         onMoodsShowAll = onMoodsShowAll,
@@ -329,6 +342,47 @@ fun HomeScreen(
                 (layout.visibleItemsInfo.lastOrNull()?.index ?: -1) to layout.totalItemsCount
             }.collect { (lastVisible, total) ->
                 if (!loadingMore && total > 0 && lastVisible >= total - 3) loadMore()
+            }
+        }
+    }
+}
+
+/**
+ * A stable ten-track selection from the Home feed. The ten tracks are held
+ * until pull-to-refresh changes [seed], then the row can be scrolled forever
+ * without advancing itself or fetching a new selection.
+ */
+@Composable
+private fun TopSongCarousel(
+    shelves: List<HomeShelf>,
+    seed: Int,
+    onItemClick: (ShelfItem, String) -> Unit,
+    onItemLongPress: ((ShelfItem) -> Unit)?,
+) {
+    val songs = remember(shelves, seed) {
+        shelves.asSequence()
+            .flatMap { shelf -> shelf.items.asSequence().filter { it.videoId != null } }
+            .distinctBy { it.videoId }
+            .toList()
+            .shuffled(Random(seed))
+            .take(10)
+    }
+    if (songs.isEmpty()) return
+    Column(Modifier.padding(bottom = 26.dp)) {
+        SectionHeader("Made for You", large = true)
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            items(Int.MAX_VALUE) { index ->
+                val item = songs[index % songs.size]
+                ShelfCard(
+                    item = item,
+                    onClick = { onItemClick(item, "Made for You") },
+                    onLongPress = onItemLongPress?.let { callback -> { callback(item) } },
+                    modifier = Modifier.width(SHELF_CARD_WIDTH),
+                )
             }
         }
     }
