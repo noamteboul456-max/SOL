@@ -142,16 +142,11 @@ import kotlin.math.sin
  * card leaves composition.
  */
 
-/** Width over height: tall, portrait hero artwork. */
-private const val TOP_PICK_RATIO = 0.86f
-
-/** Portrait card width, leaving a restrained preview of the next item. */
-private const val TOP_PICK_FRACTION = 1.0f
-
-/** Held back on a tablet, so a card doesn't blow up into a poster. */
-private val TOP_PICK_MAX_WIDTH = 720.dp
-
-private val TopPickShape = RoundedCornerShape(0.dp)
+/** Portrait cards, sized to read as one complete pick at a time. */
+private const val TOP_PICK_RATIO = 0.72f
+private const val TOP_PICK_FRACTION = 0.90f
+private val TOP_PICK_MAX_WIDTH = 430.dp
+private val TopPickShape = RoundedCornerShape(22.dp)
 
 private fun topPickWidth(available: Dp): Dp = minOf(available * TOP_PICK_FRACTION, TOP_PICK_MAX_WIDTH)
 
@@ -174,44 +169,29 @@ internal fun TopPicksShelf(
         snapshotFlow { rowState.isScrollInProgress to clipOwner(rowState.layoutInfo, hasClip) }
             .collect { (scrolling, next) -> if (!scrolling) owner = next }
     }
-    var dissolve by remember { mutableStateOf(false) }
-    val blurRadius by animateFloatAsState(
-        targetValue = if (dissolve) 1f else 0f,
-        animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
-        label = "hero blur dissolve",
-    )
-    // Featured items breathe longer; quick editorial picks move on sooner.
-    LaunchedEffect(rowState, picks) {
+    // Keep the original restrained carousel: one larger portrait card,
+    // with the familiar header and no full-stage blur/dissolve treatment.
+    LaunchedEffect(rowState, picks.size) {
         if (picks.size < 2) return@LaunchedEffect
         while (true) {
-            val current = picks.getOrNull(rowState.firstVisibleItemIndex)
-            val dwell = if (current?.kind == TopPickKind.FEATURED_ARTIST ||
-                current?.kind == TopPickKind.LATEST_RELEASE) 5_500L else 2_700L
-            delay(dwell)
+            delay(6_500)
             if (!rowState.isScrollInProgress) {
-                dissolve = true
-                delay(300)
                 val next = (rowState.firstVisibleItemIndex + 1) % picks.size
                 rowState.animateScrollToItem(next)
-                delay(80)
-                dissolve = false
             }
         }
     }
     Column(Modifier.padding(bottom = 26.dp)) {
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        SectionHeader(stringResource(Res.string.top_picks_for_you), large = true)
+        BoxWithConstraints {
             val cardWidth = topPickWidth(maxWidth)
             PausedWhileScrolling(rowState) {
                 ShelfRow(
-                    contentPadding = PaddingValues(0.dp),
-                    horizontalArrangement = Arrangement.spacedBy(0.dp),
+                    contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                     state = rowState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(460.dp)
-                        .blur((blurRadius * 22f).dp),
                 ) {
-                    itemsIndexed(picks, key = { index, pick -> "$index:${pick.kind}:${pick.title}" }) { index, pick ->
+                    itemsIndexed(picks, key = { index, pick -> "${index}:${pick.kind}:${pick.title}" }) { index, pick ->
                         CompositionLocalProvider(
                             LocalClipSlot provides ClipSlot(
                                 mayPlay = index == owner,
@@ -223,7 +203,7 @@ internal fun TopPicksShelf(
                                 listenerName = listenerName,
                                 onClick = onClick,
                                 onLongPress = onLongPress,
-                                modifier = Modifier.width(cardWidth).height(460.dp),
+                                modifier = Modifier.width(cardWidth).aspectRatio(TOP_PICK_RATIO),
                             )
                         }
                     }
@@ -237,17 +217,17 @@ internal fun TopPicksShelf(
 fun LazyListScope.topPicksSkeleton() {
     item(key = "skeleton:top-picks") {
         Column(Modifier.padding(bottom = 26.dp)) {
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
+            SectionHeaderSkeleton()
+            BoxWithConstraints {
                 val cardWidth = topPickWidth(maxWidth)
                 LazyRow(
-                    modifier = Modifier.fillMaxWidth().height(460.dp),
-                    contentPadding = PaddingValues(0.dp),
-                    horizontalArrangement = Arrangement.spacedBy(0.dp),
+                    contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                     userScrollEnabled = false,
                 ) {
                     items(2) {
                         ShimmerBox(
-                            modifier = Modifier.width(cardWidth).height(460.dp),
+                            modifier = Modifier.width(cardWidth).aspectRatio(TOP_PICK_RATIO),
                             shape = TopPickShape,
                         )
                     }
