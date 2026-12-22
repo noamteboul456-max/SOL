@@ -252,24 +252,8 @@ fun HomeScreen(
             if (state is UiState.Loading && speedDialOn && !chipFeed) {
                 speedDialSkeleton()
             }
-            // Top Picks can paint before the feed lands. Once it has, every
-            // row — Top Picks, moods and shelves alike — is drawn in the
-            // listener's own order by [homeRows].
-            if (state !is UiState.Success && onTopPickClick != null && !chipFeed &&
-                homeLayout.isVisible(HomeLayout.TOP_PICKS)
-            ) {
-                when {
-                    !topPicks.isNullOrEmpty() -> item(key = "top-picks") {
-                        TopPicksShelf(
-                            picks = topPicks,
-                            listenerName = listenerName,
-                            onClick = onTopPickClick,
-                            onLongPress = onTopPickLongPress,
-                        )
-                    }
-                    topPicks == null && topPicksLoading -> topPicksSkeleton()
-                }
-            }
+            // The song carousel is rendered from the loaded Home feed below;
+            // the old mixed artist/station cards are intentionally not shown.
             when (state) {
                 is UiState.Loading -> {
                     if (recentlyPlayedLoading && !chipFeed) {
